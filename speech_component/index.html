@@ -32,11 +32,12 @@ let lang = "en-US";
 let finalText = "";
 let rec = null, active = false, running = false;
 let autoStarted = false;
+let currentQid = null;
 
 function setStatus(t) { statusEl.textContent = t; }
 
 function sendValue() {
-  send("streamlit:setComponentValue", { value: finalText, dataType: "json" });
+  send("streamlit:setComponentValue", { value: { qid: currentQid, text: finalText }, dataType: "json" });
 }
 
 function startSession() {
@@ -88,6 +89,14 @@ window.addEventListener("message", function (event) {
   if (event.data && event.data.type === "streamlit:render") {
     const args = event.data.args || {};
     if (args.lang) lang = args.lang;
+        if (args.qid !== undefined && args.qid !== currentQid) {
+      currentQid = args.qid;
+      finalText = "";
+      finalEl.textContent = "";
+      interimEl.textContent = "";
+      sendValue();
+      if (rec && running) { try { rec.abort(); } catch (_) {} }
+    }
     if (args.autostart && !autoStarted && SR) {
       autoStarted = true;
       active = true;
