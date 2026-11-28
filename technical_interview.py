@@ -90,12 +90,17 @@ def render_technical_interview(auto_start=False):
         st.subheader(f"Question {idx + 1} of {len(questions)}")
         st.write(q["question"])
 
-        answer_text = speech_answer(
+        speech_value = speech_answer(
             lang=st.session_state[PREFIX + "lang"],
             autostart=True,
-            key=f"{PREFIX}speech_{idx}",
+            qid=idx,
+            key=f"{PREFIX}speech",
             default="",
         )
+        if isinstance(speech_value, dict):
+            answer_text = speech_value.get("text", "") if speech_value.get("qid") == idx else ""
+        else:
+            answer_text = speech_value or ""
         st.session_state[PREFIX + "answers"][idx] = answer_text or ""
 
         st.markdown("**Your answer / إجابتك:**")
